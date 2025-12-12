@@ -1,0 +1,9 @@
+/* Styles are injected via JS in the component, but this file is imported. Keeping it for compatibility. */
+.gradual-blur {
+    pointer-events: none;
+    transition: opacity 0.3s ease-out;
+}
+
+.gradual-blur-inner {
+    pointer-events: none;
+}

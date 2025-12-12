@@ -1,0 +1,62 @@
+.target-cursor-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    /* Hidden by default, shown via JS or hover class */
+    transition: opacity 0.3s ease;
+}
+
+.target-cursor-wrapper.is-visible {
+    opacity: 1;
+}
+
+.target-cursor-dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background-color: #ea580c;
+    /* primary-600 */
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.target-cursor-corner {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: #ea580c;
+    /* primary-600 */
+    border-style: solid;
+    border-width: 0;
+    transform: translate(-50%, -50%);
+    /* Adjust to center somewhat or let JS handle it? JS handles offsets. */
+    /* Actually JS handles strict placement relative to center, let's keep it simple */
+    transform: none;
+}
+
+.corner-tl {
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-top-left-radius: 4px;
+}
+
+.corner-tr {
+    border-top-width: 2px;
+    border-right-width: 2px;
+    border-top-right-radius: 4px;
+}
+
+.corner-br {
+    border-bottom-width: 2px;
+    border-right-width: 2px;
+    border-bottom-right-radius: 4px;
+}
+
+.corner-bl {
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+    border-bottom-left-radius: 4px;
+}
