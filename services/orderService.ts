@@ -18,7 +18,10 @@ export const orderService = {
                 return {
                     id: doc.id,
                     table: data.table_number,
-                    items: data.items.map((i: any) => `${i.count}x ${i.item_name}`), // Assuming stored as array of objects in Firestore for simplicity
+                    items: data.items.map((i: any) => {
+                        if (typeof i === 'string') return i;
+                        return `${i.count}x ${i.item_name}`;
+                    }),
                     total: data.total,
                     status: data.status,
                     time: new Date(data.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -42,12 +45,12 @@ export const orderService = {
                 created_at: new Date().toISOString(),
                 // Store items directly in the order document for Firestore "NoSQL" style efficiency
                 items: orderData.items.map(i => {
-                    // Handle both string format "2x Burger" (legacy) or object format
+                    // Handle pre-formatted legacy strings if any
                     if (typeof i === 'string') return { item_name: i, count: 1, price: 0 };
                     return {
-                        item_name: i.name, // or i.item.name depending on how it's passed
-                        count: i.count,
-                        price: i.price
+                        item_name: i.name || i.item_name || 'Unknown Item',
+                        count: i.count || 1,
+                        price: i.price || 0
                     };
                 })
             };

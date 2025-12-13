@@ -14,7 +14,7 @@ interface CustomerAppProps {
 
 export const CustomerApp: React.FC<CustomerAppProps> = ({ tableNumber, restaurantId, menuItems, onPlaceOrder, activeOrder, onBack }) => {
     const [view, setView] = useState<'menu' | 'cart' | 'track'>('menu');
-    const [cart, setCart] = useState<{ [key: number]: number }>({});
+    const [cart, setCart] = useState<{ [key: string]: number }>({});
     const [activeCategory, setActiveCategory] = useState('All');
     const [searchTerm, setSearchTerm] = useState('');
 
@@ -27,11 +27,11 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({ tableNumber, restauran
 
     const categories = ['All', ...Array.from(new Set(menuItems.map(i => i.category)))];
 
-    const addToCart = (id: number) => {
+    const addToCart = (id: string) => {
         setCart(prev => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
     };
 
-    const removeFromCart = (id: number) => {
+    const removeFromCart = (id: string) => {
         setCart(prev => {
             const newCount = (prev[id] || 0) - 1;
             if (newCount <= 0) {
@@ -45,13 +45,13 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({ tableNumber, restauran
     const cartItemCount = (Object.values(cart) as number[]).reduce((a, b) => a + b, 0);
 
     const cartTotal = Object.entries(cart).reduce((total: number, [id, count]: [string, number]) => {
-        const item = menuItems.find(i => i.id === parseInt(id));
+        const item = menuItems.find(i => i.id === id);
         return total + (item ? item.price * count : 0);
     }, 0);
 
     const handlePlaceOrder = async () => {
         const orderItems = Object.entries(cart).map(([id, count]) => ({
-            item: menuItems.find(i => i.id === parseInt(id))!,
+            item: menuItems.find(i => i.id === id)!,
             count
         }));
 
@@ -144,8 +144,7 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({ tableNumber, restauran
                         </div>
                     ) : (
                         <div className="space-y-4">
-                            {Object.entries(cart).map(([idStr, count]: [string, number]) => {
-                                const id = parseInt(idStr);
+                            {Object.entries(cart).map(([id, count]: [string, number]) => {
                                 const item = menuItems.find(i => i.id === id);
                                 if (!item) return null;
                                 return (
@@ -155,9 +154,9 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({ tableNumber, restauran
                                             <p className="text-primary-600 text-sm font-bold">₹{item.price * count}</p>
                                         </div>
                                         <div className="flex items-center gap-3 bg-gray-100 rounded-lg p-1">
-                                            <button onClick={() => removeFromCart(id)} className="w-8 h-8 bg-white rounded-md shadow-sm flex items-center justify-center text-gray-600"><Minus size={16} /></button>
+                                            <button onClick={() => removeFromCart(item.id)} className="w-8 h-8 bg-white rounded-md shadow-sm flex items-center justify-center text-gray-600"><Minus size={16} /></button>
                                             <span className="font-bold w-4 text-center">{count}</span>
-                                            <button onClick={() => addToCart(id)} className="w-8 h-8 bg-primary-600 text-white rounded-md shadow-sm flex items-center justify-center"><Plus size={16} /></button>
+                                            <button onClick={() => addToCart(item.id)} className="w-8 h-8 bg-primary-600 text-white rounded-md shadow-sm flex items-center justify-center"><Plus size={16} /></button>
                                         </div>
                                     </div>
                                 );
