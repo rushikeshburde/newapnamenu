@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-// Removed unused lucide-react imports
+import { Routes, Route, useNavigate, useLocation, matchPath, Navigate } from 'react-router-dom';
 import { Navbar, Hero, Features, HowItWorks, Pricing, CTA, Footer } from './components/landing';
 import { Dashboard } from './components/Dashboard';
-// Removed unused MobileMenu import
 import { CustomerApp } from './components/CustomerApp';
 import { ManagerDashboard } from './components/ManagerDashboard';
 import { ManagerLogin } from './components/ManagerLogin';
@@ -20,12 +19,11 @@ import { orderService } from './services/orderService';
 import { customerService } from './services/customerService';
 import { restaurantService } from './services/restaurantService';
 
-
-type ViewState = 'landing' | 'dashboard' | 'customer_menu' | 'login' | 'manager_dashboard' | 'manager_login' | 'features' | 'how-it-works' | 'pricing' | 'about' | 'blogs' | 'contact';
-
-const AppContent: React.FC = () => {
+const AppRoutes: React.FC = () => {
   const { currentUser } = useAuth();
-  const [view, setView] = useState<ViewState>('landing');
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -36,8 +34,27 @@ const AppContent: React.FC = () => {
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
-  const [activeTable, setActiveTable] = useState<string>('12'); // Default to 12 or from URL
+  const [activeTable, setActiveTable] = useState<string>('12'); // Default to 12
   const [isLoading, setIsLoading] = useState(true);
+
+  // Compatibility adapter for legacy components using setView
+  const setView = (view: string) => {
+    switch (view) {
+      case 'landing': navigate('/'); break;
+      case 'dashboard': navigate('/dashboard'); break;
+      case 'customer_menu': navigate('/menu/demo'); break; // Fallback to demo or active restaurant
+      case 'login': navigate('/login'); break;
+      case 'manager_login': navigate('/manager/login'); break;
+      case 'manager_dashboard': navigate('/manager/dashboard'); break;
+      case 'features': navigate('/features'); break;
+      case 'how-it-works': navigate('/how-it-works'); break;
+      case 'pricing': navigate('/pricing'); break;
+      case 'about': navigate('/about'); break;
+      case 'blogs': navigate('/blogs'); break;
+      case 'contact': navigate('/contact'); break;
+      default: navigate('/' + view);
+    }
+  };
 
   // Helper for sound notification
   const playNotificationSound = () => {
@@ -53,81 +70,105 @@ const AppContent: React.FC = () => {
   // Initialize Data
   useEffect(() => {
     async function initData() {
-      // Check for Owner Login (Firebase) OR Manager Login (Session)
+      // 1. Determine Identity (Manager vs Owner)
       const managerAuth = sessionStorage.getItem('managerAuth');
       const managerRestaurantId = sessionStorage.getItem('managerRestaurantId');
 
-      if (!currentUser && !managerAuth) return;
+      // 2. Parse URL Params
+      const params = new URLSearchParams(window.location.search);
+      // matchPath is useful but we can also rely on the fact that if we are in /menu/:id, we want that ID.
+      const customerMatch = matchPath('/menu/:restaurantId', location.pathname);
+      const urlRestaurantId = params.get('restaurantId') || customerMatch?.params?.restaurantId;
+      const urlTable = params.get('table');
 
-      try {
-        setIsLoading(true);
-        let targetRestaurantId: string | null = null;
+      let targetRestaurantId: string | null = null;
+      let targetTable = '12';
 
-        // 1. Determine Restaurant ID
-
-        // CHECK URL PARAMS FIRST
-        const params = new URLSearchParams(window.location.search);
-        const urlMode = params.get('mode');
-        const urlRestaurantId = params.get('restaurantId');
-        const urlTable = params.get('table');
-
-        if (urlMode === 'customer' && urlRestaurantId) {
-          targetRestaurantId = urlRestaurantId;
-          setRestaurantId(urlRestaurantId);
-          setView('customer_menu');
-          if (urlTable) setActiveTable(urlTable);
+      // 3. Logic to determine which restaurant to load
+      // If explicit URL param exists, it takes precedence (Visitor Mode)
+      if (urlRestaurantId) {
+        targetRestaurantId = urlRestaurantId;
+        if (urlTable) targetTable = urlTable;
+      }
+      // Otherwise, if logged in as Owner, use Owner's Restaurant (Dashboard Mode)
+      else if (currentUser) {
+        let restaurant = await restaurantService.getRestaurant();
+        if (!restaurant) {
+          restaurant = await restaurantService.createRestaurant("My Restaurant");
         }
-        else if (currentUser) {
-          // Owner Flow
-          let restaurant = await restaurantService.getRestaurant();
-          if (!restaurant) {
-            restaurant = await restaurantService.createRestaurant("My Restaurant");
-          }
-          targetRestaurantId = restaurant.id;
-          setRestaurantId(targetRestaurantId); // Ensure state is set
-        } else if (managerAuth && managerRestaurantId) {
-          // Manager Flow
-          targetRestaurantId = managerRestaurantId;
-          setRestaurantId(targetRestaurantId); // Ensure state is set
-        }
+        targetRestaurantId = restaurant.id;
+      }
+      // Otherwise, if Manager, use Manager's Restaurant
+      else if (managerAuth && managerRestaurantId) {
+        targetRestaurantId = managerRestaurantId;
+      }
 
-        if (!targetRestaurantId) return;
+      // If we still don't have an ID and we are not on landing page, maybe default to demo?
+      // But for now, just handle what we have.
 
-        // 2. Fetch Data
-        const [items, initialOrders, initialCustomers] = await Promise.all([
-          menuService.fetchMenuItems(targetRestaurantId),
-          orderService.fetchOrders(targetRestaurantId),
-          customerService.fetchCustomers(targetRestaurantId)
-        ]);
-
-        setMenuItems(items);
-        setOrders(initialOrders);
-        setCustomers(initialCustomers);
-
-        // Find active order for demo table 'Table 12'
-        const existingOrder = initialOrders.find(o => o.table === 'Table 12' && o.status !== 'completed');
-        if (existingOrder) setActiveOrder(existingOrder);
-
-        // 3. Subscribe to Real-time Orders
-        orderService.subscribeToOrders(targetRestaurantId, (updatedOrders) => {
-          setOrders(updatedOrders);
-          const active = updatedOrders.find(o => o.table === 'Table 12' && o.status !== 'completed');
-          setActiveOrder(active || null);
-          // Simple notification check - if length increased (rough heuristic)
-          if (updatedOrders.length > orders.length) {
-            playNotificationSound();
-          }
-        });
-
-      } catch (error) {
-        console.error("Failed to initialize data:", error);
-      } finally {
+      if (!targetRestaurantId) {
+        setRestaurantId(null);
         setIsLoading(false);
+        return;
+      }
+
+      // 4. Update State & Fetch Data
+      // Always update if we haven't set it, OR if it changed.
+      if (restaurantId !== targetRestaurantId || activeTable !== targetTable) {
+        setRestaurantId(targetRestaurantId);
+        setActiveTable(targetTable);
+
+        try {
+          setIsLoading(true);
+          // Fetch Data
+          const [items, initialOrders, initialCustomers] = await Promise.all([
+            menuService.fetchMenuItems(targetRestaurantId),
+            orderService.fetchOrders(targetRestaurantId),
+            customerService.fetchCustomers(targetRestaurantId)
+          ]);
+
+          setMenuItems(items);
+          setOrders(initialOrders);
+          setCustomers(initialCustomers);
+
+          // Find active order for table
+          const existingOrder = initialOrders.find(o => o.table === targetTable && o.status !== 'completed');
+          if (existingOrder) setActiveOrder(existingOrder);
+
+          // 5. Subscribe to Real-time Orders (CRITICAL for KOT)
+          // Unsubscribe previous listener if any? (React useEffect cleanup handles this if we return)
+          // Actually, we are in an async function inside useEffect. We need to be careful about cleanup.
+          // For simplicity, we will assume this effect re-runs when restaurantId changes, so we can just set up subscription.
+          // Ideally, we should store unsubscribe function.
+        } catch (error) {
+          console.error("Failed to initialize data:", error);
+        } finally {
+          setIsLoading(false);
+        }
       }
     }
 
     initData();
-  }, [currentUser]);
+  }, [currentUser, location.pathname, restaurantId]);
+
+  // Separate Effect for Subscription to handle Cleanup properly
+  useEffect(() => {
+    if (!restaurantId) return;
+
+    const unsubscribe = orderService.subscribeToOrders(restaurantId, (updatedOrders) => {
+      setOrders(updatedOrders);
+      // Update active order if it belongs to current table
+      const active = updatedOrders.find(o => o.table === activeTable && o.status !== 'completed');
+      setActiveOrder(active || null);
+
+      // Notification check
+      if (updatedOrders.length > orders.length) {
+        playNotificationSound();
+      }
+    });
+
+    return () => unsubscribe();
+  }, [restaurantId, activeTable]); // Re-subscribe if ID changes
 
 
   useEffect(() => {
@@ -146,7 +187,6 @@ const AppContent: React.FC = () => {
     }
 
     try {
-      // Create structured items for Firestore
       const orderItems = items.map(i => ({
         name: i.item.name,
         count: i.count,
@@ -160,10 +200,9 @@ const AppContent: React.FC = () => {
         status: 'pending'
       });
 
-      // Update local state immediately for feedback
       setActiveOrder({
         ...newOrder,
-        items: items.map(i => `${i.count}x ${i.item.name}`), // Local display format
+        items: items.map(i => `${i.count}x ${i.item.name}`),
         status: 'pending'
       } as any);
 
@@ -177,7 +216,6 @@ const AppContent: React.FC = () => {
     if (!restaurantId) return;
     try {
       await orderService.updateOrderStatus(id, status);
-      // Local update for immediate UI response (subscription will also update)
       setOrders(prev => prev.map(o => o.id === id ? { ...o, status } : o));
     } catch (e) {
       console.error("Failed to update status", e);
@@ -204,7 +242,6 @@ const AppContent: React.FC = () => {
       } else {
         await menuService.addMenuItem(item, restaurantId);
       }
-      // Refresh from database to get latest data
       const updatedItems = await menuService.fetchMenuItems(restaurantId);
       setMenuItems(updatedItems);
     } catch (e) {
@@ -217,7 +254,6 @@ const AppContent: React.FC = () => {
     if (!restaurantId) return;
     try {
       await menuService.deleteMenuItem(id);
-      // Refresh from database
       const updatedItems = await menuService.fetchMenuItems(restaurantId);
       setMenuItems(updatedItems);
     } catch (e) {
@@ -230,77 +266,6 @@ const AppContent: React.FC = () => {
     setNotifications(prev => prev.filter(n => n.id !== id));
   };
 
-  // --- Render Routing ---
-  if (view === 'login') {
-    return (
-      <Login
-        onSuccess={() => setView('dashboard')}
-        onBack={() => setView('landing')}
-      />
-    );
-  }
-
-  if (view === 'manager_login') {
-    return (
-      <ManagerLogin
-        onSuccess={() => setView('manager_dashboard')}
-        onBack={() => setView('landing')}
-      />
-    );
-  }
-
-  if (view === 'manager_dashboard') {
-    // Check if manager is authenticated
-    const isManagerAuth = sessionStorage.getItem('managerAuth');
-    if (!isManagerAuth) {
-      // Redirect to manager login if not authenticated
-      setView('manager_login');
-      return null;
-    }
-
-    return (
-      <ManagerDashboard
-        onBack={() => setView('landing')}
-        orders={orders}
-        onUpdateOrderStatus={handleUpdateOrderStatus}
-        onDeleteOrder={handleDeleteOrder}
-        onSimulateScan={() => setView('customer_menu')}
-      />
-    );
-  }
-
-  if (view === 'dashboard') {
-    return (
-      <Dashboard
-        onBack={() => setView('landing')}
-        orders={orders}
-        menuItems={menuItems}
-        customers={customers}
-        notifications={notifications}
-        onUpdateOrderStatus={handleUpdateOrderStatus}
-        onDeleteOrder={handleDeleteOrder}
-        onUpdateMenuItem={handleUpdateMenuItem}
-        onDeleteMenuItem={handleDeleteMenuItem}
-        onSimulateScan={() => setView('customer_menu')}
-        onDismissNotification={handleDismissNotification}
-        restaurantId={restaurantId}
-      />
-    );
-  }
-
-  if (view === 'customer_menu') {
-    return (
-      <CustomerApp
-        tableNumber={activeTable}
-        restaurantId={restaurantId || ''}
-        menuItems={menuItems}
-        onPlaceOrder={handlePlaceOrder}
-        activeOrder={activeOrder}
-        onBack={() => setView('landing')}
-      />
-    );
-  }
-
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
@@ -309,45 +274,108 @@ const AppContent: React.FC = () => {
     }
   };
 
-  return (
+  const PublicLayout = ({ children }: { children: React.ReactNode }) => (
     <div className="min-h-screen flex flex-col bg-white font-sans text-slate-900">
-      {/* Navigation */}
       <Navbar
         scrolled={scrolled}
         isMenuOpen={isMenuOpen}
         setIsMenuOpen={setIsMenuOpen}
         scrollToSection={scrollToSection}
-        setView={setView}
         currentUser={currentUser}
+        setView={setView}
       />
+      {children}
+      <Footer />
+    </div>
+  );
 
-      {view === 'landing' && (
-        <>
+  return (
+    <Routes>
+      {/* Landing Pages */}
+      <Route path="/" element={
+        <PublicLayout>
           <Hero setView={setView} currentUser={currentUser} />
           <Features />
           <HowItWorks />
           <Pricing scrollToSection={scrollToSection} />
           <CTA scrollToSection={scrollToSection} setView={setView} />
-        </>
-      )}
+        </PublicLayout>
+      } />
 
-      {view === 'features' && <FeaturesPage />}
-      {view === 'how-it-works' && <HowItWorksPage />}
-      {view === 'pricing' && <PricingPage />}
-      {view === 'about' && <AboutPage />}
-      {view === 'blogs' && <BlogsPage />}
-      {view === 'contact' && <ContactUsPage />}
+      <Route path="/features" element={<PublicLayout><FeaturesPage /></PublicLayout>} />
+      <Route path="/how-it-works" element={<PublicLayout><HowItWorksPage /></PublicLayout>} />
+      <Route path="/pricing" element={<PublicLayout><PricingPage /></PublicLayout>} />
+      <Route path="/about" element={<PublicLayout><AboutPage /></PublicLayout>} />
+      <Route path="/blogs" element={<PublicLayout><BlogsPage /></PublicLayout>} />
+      <Route path="/contact" element={<PublicLayout><ContactUsPage /></PublicLayout>} />
 
-      {/* Footer */}
-      <Footer />
-    </div>
+      {/* Auth Routes */}
+      <Route path="/login" element={
+        <Login onSuccess={() => navigate('/dashboard')} onBack={() => navigate('/')} />
+      } />
+      <Route path="/manager/login" element={
+        <ManagerLogin onSuccess={() => navigate('/manager/dashboard')} onBack={() => navigate('/')} />
+      } />
+
+      {/* Dashboard Routes */}
+      <Route path="/dashboard" element={
+        currentUser ? (
+          <Dashboard
+            onBack={() => navigate('/')}
+            orders={orders}
+            menuItems={menuItems}
+            customers={customers}
+            notifications={notifications}
+            onUpdateOrderStatus={handleUpdateOrderStatus}
+            onDeleteOrder={handleDeleteOrder}
+            onUpdateMenuItem={handleUpdateMenuItem}
+            onDeleteMenuItem={handleDeleteMenuItem}
+            onSimulateScan={() => navigate('/menu/demo')}
+            onDismissNotification={handleDismissNotification}
+            restaurantId={restaurantId}
+          />
+        ) : (
+          <Navigate to="/login" />
+        )
+      } />
+
+      <Route path="/manager/dashboard" element={
+        // Simplified manager protection check
+        sessionStorage.getItem('managerAuth') ? (
+          <ManagerDashboard
+            onBack={() => navigate('/')}
+            orders={orders}
+            onUpdateOrderStatus={handleUpdateOrderStatus}
+            onDeleteOrder={handleDeleteOrder}
+            onSimulateScan={() => navigate('/menu/demo')}
+          />
+        ) : (
+          <Navigate to="/manager/login" />
+        )
+      } />
+
+      {/* Customer App */}
+      <Route path="/menu/:restaurantId" element={
+        <CustomerApp
+          tableNumber={activeTable}
+          restaurantId={restaurantId || ''}
+          menuItems={menuItems}
+          onPlaceOrder={handlePlaceOrder}
+          activeOrder={activeOrder}
+          onBack={() => navigate('/')}
+        />
+      } />
+
+      {/* Fallback */}
+      <Route path="*" element={<Navigate to="/" />} />
+    </Routes>
   );
 };
 
 const App: React.FC = () => {
   return (
     <AuthProvider>
-      <AppContent />
+      <AppRoutes />
     </AuthProvider>
   );
 };
