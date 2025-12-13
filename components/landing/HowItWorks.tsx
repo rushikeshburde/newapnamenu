@@ -1,5 +1,6 @@
 import React from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, ChefHat } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export const HowItWorks: React.FC = () => {
     return (
@@ -33,18 +34,16 @@ export const HowItWorks: React.FC = () => {
                             ))}
                         </div>
                     </div>
-                </div>
-
-                <div className="lg:w-1/2 flex items-center justify-center relative min-h-[500px]">
-                    <SeeSawAnimation />
+                    <div className="lg:w-1/2 flex items-center justify-center relative min-h-[500px]">
+                        <SeeSawAnimation />
+                    </div>
                 </div>
             </div>
         </section>
     );
 };
 
-import { motion } from 'framer-motion';
-import { ChefHat } from 'lucide-react';
+
 
 const SeeSawAnimation = () => {
     return (
