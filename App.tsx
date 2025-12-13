@@ -3,6 +3,7 @@ import { Routes, Route, useNavigate, useLocation, matchPath, Navigate } from 're
 import { Navbar, Hero, Features, HowItWorks, Pricing, CTA, Footer } from './components/landing';
 import { Dashboard } from './components/Dashboard';
 import { CustomerApp } from './components/CustomerApp';
+import { Onboarding } from './components/Onboarding';
 import { ManagerDashboard } from './components/ManagerDashboard';
 import { ManagerLogin } from './components/ManagerLogin';
 import AboutPage from './components/pages/AboutPage';
@@ -19,43 +20,11 @@ import { orderService } from './services/orderService';
 import { customerService } from './services/customerService';
 import { restaurantService } from './services/restaurantService';
 
-<<<<<<< HEAD
-
-type ViewState = 'landing' | 'dashboard' | 'customer_menu' | 'login' | 'manager_dashboard' | 'manager_login' | 'features' | 'how-it-works' | 'pricing' | 'about' | 'blogs' | 'contact';
-
-import { Routes, Route, useNavigate, useLocation, Outlet, Navigate } from 'react-router-dom';
-
-const Layout: React.FC<{
-  navProps: any;
-}> = ({ navProps }) => {
-  return (
-    <div className="min-h-screen flex flex-col bg-white font-sans text-slate-900">
-      <Navbar {...navProps} />
-      <Outlet />
-      <Footer />
-    </div>
-  );
-};
-
-const RequireManagerAuth = ({ children }: { children: React.ReactElement }) => {
-  const isManagerAuth = sessionStorage.getItem('managerAuth');
-  if (!isManagerAuth) {
-    return <Navigate to="/manager-login" replace />;
-  }
-  return children;
-};
-
-const AppContent: React.FC = () => {
-  const { currentUser } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
-=======
 const AppRoutes: React.FC = () => {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
->>>>>>> 6005e04b37789473f2e49e6d152af9235e660492
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -99,55 +68,13 @@ const AppRoutes: React.FC = () => {
     }
   };
 
-  // setView Shim for backward compatibility
-  const setView = (view: ViewState) => {
-    switch (view) {
-      case 'landing': navigate('/'); break;
-      case 'login': navigate('/login'); break;
-      case 'manager_login': navigate('/manager-login'); break;
-      case 'dashboard': navigate('/dashboard'); break;
-      case 'manager_dashboard': navigate('/manager-dashboard'); break;
-      case 'customer_menu': navigate('/menu'); break;
-      case 'features': navigate('/features'); break;
-      case 'how-it-works': navigate('/how-it-works'); break;
-      case 'pricing': navigate('/pricing'); break;
-      case 'about': navigate('/about'); break;
-      case 'blogs': navigate('/blogs'); break;
-      case 'contact': navigate('/contact'); break;
-      default: navigate('/'); break;
-    }
-  };
 
-  const scrollToSection = (id: string) => {
-    // If not on home page, navigate home first then scroll?
-    // For simplicity, navigate to home hash
-    if (location.pathname !== '/') {
-      navigate(`/#${id}`);
-      // Timeout to allow navigation
-      setTimeout(() => {
-        const element = document.getElementById(id);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 100);
-    } else {
-      const element = document.getElementById(id);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-    setIsMenuOpen(false);
-  };
+
+
 
   // Initialize Data
   useEffect(() => {
     async function initData() {
-<<<<<<< HEAD
-      const managerAuth = sessionStorage.getItem('managerAuth');
-      const managerRestaurantId = sessionStorage.getItem('managerRestaurantId');
-
-      if (!currentUser && !managerAuth && !window.location.search.includes('mode=customer')) return;
-=======
       // 1. Determine Identity (Manager vs Owner)
       const managerAuth = sessionStorage.getItem('managerAuth');
       const managerRestaurantId = sessionStorage.getItem('managerRestaurantId');
@@ -158,34 +85,10 @@ const AppRoutes: React.FC = () => {
       const customerMatch = matchPath('/menu/:restaurantId', location.pathname);
       const urlRestaurantId = params.get('restaurantId') || customerMatch?.params?.restaurantId;
       const urlTable = params.get('table');
->>>>>>> 6005e04b37789473f2e49e6d152af9235e660492
 
       let targetRestaurantId: string | null = null;
       let targetTable = '12';
 
-<<<<<<< HEAD
-        const params = new URLSearchParams(window.location.search);
-        const urlMode = params.get('mode');
-        const urlRestaurantId = params.get('restaurantId');
-        const urlTable = params.get('table');
-
-        if (urlMode === 'customer' && urlRestaurantId) {
-          targetRestaurantId = urlRestaurantId;
-          setRestaurantId(urlRestaurantId);
-          // navigate('/menu'); // Don't auto-nav here, let router handle or User click
-          if (urlTable) setActiveTable(urlTable);
-        }
-        else if (currentUser) {
-          let restaurant = await restaurantService.getRestaurant();
-          if (!restaurant) {
-            restaurant = await restaurantService.createRestaurant("My Restaurant");
-          }
-          targetRestaurantId = restaurant.id;
-          setRestaurantId(targetRestaurantId);
-        } else if (managerAuth && managerRestaurantId) {
-          targetRestaurantId = managerRestaurantId;
-          setRestaurantId(targetRestaurantId);
-=======
       // 3. Logic to determine which restaurant to load
       // If explicit URL param exists, it takes precedence (Visitor Mode)
       if (urlRestaurantId) {
@@ -196,8 +99,12 @@ const AppRoutes: React.FC = () => {
       else if (currentUser) {
         let restaurant = await restaurantService.getRestaurant();
         if (!restaurant) {
-          restaurant = await restaurantService.createRestaurant("My Restaurant");
->>>>>>> 6005e04b37789473f2e49e6d152af9235e660492
+          // New User - Redirect to Onboarding
+          if (location.pathname !== '/onboarding') {
+            navigate('/onboarding');
+          }
+          setIsLoading(false);
+          return;
         }
         targetRestaurantId = restaurant.id;
       }
@@ -206,39 +113,8 @@ const AppRoutes: React.FC = () => {
         targetRestaurantId = managerRestaurantId;
       }
 
-      // If we still don't have an ID and we are not on landing page, maybe default to demo?
-      // But for now, just handle what we have.
-
-<<<<<<< HEAD
-        const [items, initialOrders, initialCustomers] = await Promise.all([
-          menuService.fetchMenuItems(targetRestaurantId),
-          orderService.fetchOrders(targetRestaurantId),
-          customerService.fetchCustomers(targetRestaurantId)
-        ]);
-
-        setMenuItems(items);
-        setOrders(initialOrders);
-        setCustomers(initialCustomers);
-
-        const existingOrder = initialOrders.find(o => o.table === 'Table 12' && o.status !== 'completed');
-        if (existingOrder) setActiveOrder(existingOrder);
-
-        orderService.subscribeToOrders(targetRestaurantId, (updatedOrders) => {
-          setOrders(updatedOrders);
-          const active = updatedOrders.find(o => o.table === 'Table 12' && o.status !== 'completed');
-          setActiveOrder(active || null);
-          if (updatedOrders.length > orders.length) {
-            playNotificationSound();
-          }
-        });
-
-      } catch (error) {
-        console.error("Failed to initialize data:", error);
-      } finally {
-=======
       if (!targetRestaurantId) {
         setRestaurantId(null);
->>>>>>> 6005e04b37789473f2e49e6d152af9235e660492
         setIsLoading(false);
         return;
       }
@@ -266,11 +142,6 @@ const AppRoutes: React.FC = () => {
           const existingOrder = initialOrders.find(o => o.table === targetTable && o.status !== 'completed');
           if (existingOrder) setActiveOrder(existingOrder);
 
-          // 5. Subscribe to Real-time Orders (CRITICAL for KOT)
-          // Unsubscribe previous listener if any? (React useEffect cleanup handles this if we return)
-          // Actually, we are in an async function inside useEffect. We need to be careful about cleanup.
-          // For simplicity, we will assume this effect re-runs when restaurantId changes, so we can just set up subscription.
-          // Ideally, we should store unsubscribe function.
         } catch (error) {
           console.error("Failed to initialize data:", error);
         } finally {
@@ -396,53 +267,6 @@ const AppRoutes: React.FC = () => {
     setNotifications(prev => prev.filter(n => n.id !== id));
   };
 
-<<<<<<< HEAD
-  const navProps = {
-    scrolled,
-    isMenuOpen,
-    setIsMenuOpen,
-    scrollToSection,
-    setView, // shimmed
-    currentUser
-  };
-
-  return (
-    <Routes>
-      {/* Standalone Routes */}
-      <Route path="/login" element={<Login onSuccess={() => navigate('/dashboard')} onBack={() => navigate('/')} />} />
-      <Route path="/manager-login" element={<ManagerLogin onSuccess={() => navigate('/manager-dashboard')} onBack={() => navigate('/')} />} />
-
-      <Route path="/dashboard" element={
-        <Dashboard
-          onBack={() => navigate('/')}
-          orders={orders}
-          menuItems={menuItems}
-          customers={customers}
-          notifications={notifications}
-          onUpdateOrderStatus={handleUpdateOrderStatus}
-          onDeleteOrder={handleDeleteOrder}
-          onUpdateMenuItem={handleUpdateMenuItem}
-          onDeleteMenuItem={handleDeleteMenuItem}
-          onSimulateScan={() => navigate('/menu')}
-          onDismissNotification={handleDismissNotification}
-          restaurantId={restaurantId}
-        />
-      } />
-
-      <Route path="/manager-dashboard" element={
-        <RequireManagerAuth>
-          <ManagerDashboard
-            onBack={() => navigate('/')}
-            orders={orders}
-            onUpdateOrderStatus={handleUpdateOrderStatus}
-            onDeleteOrder={handleDeleteOrder}
-            onSimulateScan={() => navigate('/menu')}
-          />
-        </RequireManagerAuth>
-      } />
-
-      <Route path="/menu" element={
-=======
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
@@ -494,6 +318,8 @@ const AppRoutes: React.FC = () => {
         <ManagerLogin onSuccess={() => navigate('/manager/dashboard')} onBack={() => navigate('/')} />
       } />
 
+      <Route path="/onboarding" element={<Onboarding onSuccess={() => window.location.href = '/dashboard'} />} />
+
       {/* Dashboard Routes */}
       <Route path="/dashboard" element={
         currentUser ? (
@@ -517,7 +343,6 @@ const AppRoutes: React.FC = () => {
       } />
 
       <Route path="/manager/dashboard" element={
-        // Simplified manager protection check
         sessionStorage.getItem('managerAuth') ? (
           <ManagerDashboard
             onBack={() => navigate('/')}
@@ -532,8 +357,7 @@ const AppRoutes: React.FC = () => {
       } />
 
       {/* Customer App */}
-      <Route path="/menu/:restaurantId" element={
->>>>>>> 6005e04b37789473f2e49e6d152af9235e660492
+      <Route path="/menu/:restaurantId?" element={
         <CustomerApp
           tableNumber={activeTable}
           restaurantId={restaurantId || ''}
@@ -544,33 +368,9 @@ const AppRoutes: React.FC = () => {
         />
       } />
 
-<<<<<<< HEAD
-      {/* Layout Routes */}
-      <Route element={<Layout navProps={navProps} />}>
-        <Route path="/" element={
-          <>
-            <Hero setView={setView} currentUser={currentUser} />
-            <Features />
-            <HowItWorks />
-            <Pricing scrollToSection={scrollToSection} />
-            <CTA scrollToSection={scrollToSection} setView={setView} />
-          </>
-        } />
-        <Route path="/features" element={<FeaturesPage />} />
-        <Route path="/how-it-works" element={<HowItWorksPage />} />
-        <Route path="/pricing" element={<PricingPage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/blogs" element={<BlogsPage />} />
-        <Route path="/contact" element={<ContactUsPage />} />
-      </Route>
-
-      {/* Fallback */}
-      <Route path="*" element={<Navigate to="/" replace />} />
-=======
       {/* Fallback */}
       <Route path="*" element={<Navigate to="/" />} />
->>>>>>> 6005e04b37789473f2e49e6d152af9235e660492
-    </Routes>
+    </Routes >
   );
 };
 

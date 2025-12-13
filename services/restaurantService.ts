@@ -1,17 +1,29 @@
 import { db, auth } from '../lib/firebase';
-import { collection, doc, getDocs, getDoc, updateDoc, addDoc, query, where, limit } from 'firebase/firestore';
+import { collection, doc, getDocs, getDoc, updateDoc, setDoc, query, where, limit, addDoc } from 'firebase/firestore';
 
 export interface Restaurant {
-    id: string;
-    name: string;
-    address?: string;
-    phone?: string;
+    id: string; // This will start as the businessUsername
+    name: string; // Business Name
+    businessUsername: string; // PK
+    firstName: string;
+    lastName: string;
+    address: string;
+    phone: string;
     email?: string;
+    registrationStatus: 'registered' | 'non-registered';
+    socialMediaLinks: {
+        instagram?: string;
+        facebook?: string;
+        twitter?: string;
+        website?: string;
+        [key: string]: string | undefined;
+    };
     email_verified?: boolean;
     phone_verified?: boolean;
     opening_time?: string;
     closing_time?: string;
     owner_id: string;
+    created_at?: string;
 }
 
 export const restaurantService = {
@@ -34,19 +46,34 @@ export const restaurantService = {
         }
     },
 
-    async createRestaurant(name: string, userId?: string): Promise<Restaurant> {
+    async checkBusinessNameUnique(name: string): Promise<boolean> {
+        const restaurantsRef = collection(db, 'restaurants');
+        const q = query(restaurantsRef, where('name', '==', name), limit(1));
+        const snapshot = await getDocs(q);
+        return snapshot.empty;
+    },
+
+    async checkBusinessUsernameUnique(username: string): Promise<boolean> {
+        const docRef = doc(db, 'restaurants', username);
+        const docSnap = await getDoc(docRef);
+        return !docSnap.exists();
+    },
+
+    async createRestaurant(data: Omit<Restaurant, 'id' | 'owner_id'>, userId?: string): Promise<Restaurant> {
         try {
             const uid = userId || auth.currentUser?.uid;
             if (!uid) throw new Error('No user logged in');
 
             const newRestaurant = {
-                name,
+                ...data,
                 owner_id: uid,
                 created_at: new Date().toISOString()
             };
 
-            const docRef = await addDoc(collection(db, 'restaurants'), newRestaurant);
-            return { id: docRef.id, ...newRestaurant } as Restaurant;
+            // Use businessUsername as the Document ID (Primary Key)
+            await setDoc(doc(db, 'restaurants', data.businessUsername), newRestaurant);
+
+            return { id: data.businessUsername, ...newRestaurant } as Restaurant;
         } catch (error) {
             console.error('Error creating restaurant:', error);
             throw error;
@@ -58,8 +85,6 @@ export const restaurantService = {
             const restaurantRef = doc(db, 'restaurants', id);
             await updateDoc(restaurantRef, settings);
 
-            // Return updated data (merge with existing or fetch fresh? updating local state is usually enough, but let's fetch strictly if needed or just return merged)
-            // Ideally we return the merged object.
             const updatedSnap = await getDoc(restaurantRef);
             return { id: updatedSnap.id, ...updatedSnap.data() } as Restaurant;
         } catch (error) {

@@ -16,7 +16,7 @@ export const QRBuilder: React.FC<QRBuilderProps> = ({ onSimulateScan, onQRCountC
     const [logo, setLogo] = useState<string | null>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
-    const restaurantUrl = "https://apnamenu.com/menu/urban-bites?table=12";
+    const restaurantUrl = "https://apnamenu.in/menu/demo";
     const finalUrl = qrType === 'specific' ? `${restaurantUrl}?table=${tableNum}` : restaurantUrl;
 
     // Generate QR code whenever URL or color changes
