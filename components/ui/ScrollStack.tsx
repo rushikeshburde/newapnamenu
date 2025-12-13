@@ -102,9 +102,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
         const stackPositionPx = parsePercentage(stackPosition, containerHeight);
         const scaleEndPositionPx = parsePercentage(scaleEndPosition, containerHeight);
 
-        const endElement = useWindowScroll
-            ? (document.querySelector('.scroll-stack-end') as HTMLElement)
-            : (scrollerRef.current?.querySelector('.scroll-stack-end') as HTMLElement);
+        const endElement = scrollerRef.current?.querySelector('.scroll-stack-end') as HTMLElement;
 
         const endElementTop = endElement ? getElementOffset(endElement) : 0;
 

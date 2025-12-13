@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import { Zap, Wallet, Smartphone, LayoutDashboard, Palette } from 'lucide-react';
 import ScrollStack, { ScrollStackItem } from '../ui/ScrollStack';
+import SplitText from '../SplitText';
 
 export const Features: React.FC = () => {
     const sectionRef = useRef<HTMLElement>(null);
@@ -21,11 +22,21 @@ export const Features: React.FC = () => {
                 <FeatureScroll />
 
                 {/* Expanded Feature Cards Section - Wrapped in a container for the scroll stack to work */}
-                <div className="mt-12 h-[800px] relative">
+                <div className="mt-12 relative">
                     <div className="text-center mb-8">
-                        <span className="inline-block px-4 py-1.5 bg-primary-100 text-primary-700 text-[40px] leading-tight font-bold rounded-full tracking-wide uppercase">
-                            Features
-                        </span>
+                        <SplitText
+                            text="Features"
+                            className="inline-block px-4 py-1.5 bg-primary-100 text-primary-700 text-[40px] leading-tight font-bold rounded-full tracking-wide uppercase"
+                            delay={100}
+                            duration={0.6}
+                            ease="power3.out"
+                            splitType="chars"
+                            from={{ opacity: 0, y: 40 }}
+                            to={{ opacity: 1, y: 0 }}
+                            threshold={0.1}
+                            rootMargin="-100px"
+                            textAlign="center"
+                        />
                     </div>
                     <FeatureCards />
                 </div>
@@ -73,7 +84,8 @@ const FeatureCards = () => {
             itemDistance={50}
             itemScale={0.05}
             stackPosition="15%"
-            className="w-full h-full rounded-3xl"
+            className="w-full h-auto rounded-3xl"
+            useWindowScroll={true}
         >
             {cards.map((card, idx) => (
                 <ScrollStackItem key={idx} itemClassName="bg-gradient-to-r from-gray-50 to-white border border-gray-100 shadow-xl overflow-hidden">
@@ -194,7 +206,7 @@ const FeatureScroll = () => {
     );
 };
 
-const FeatureItem = ({ feature, index }: { feature: any, index: number }) => {
+const FeatureItem: React.FC<{ feature: any, index: number }> = ({ feature, index }) => {
     const ref = useRef(null);
     const isInView = useInView(ref, { margin: "-50% 0px -50% 0px" });
 

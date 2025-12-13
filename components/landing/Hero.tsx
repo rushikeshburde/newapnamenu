@@ -89,7 +89,7 @@ export const Hero: React.FC<HeroProps> = ({ setView, currentUser }) => {
                             <MobileMenu />
 
                             {/* Floating Elements */}
-                            <div className="absolute -right-4 top-20 bg-white p-4 rounded-2xl shadow-xl border border-gray-100 animate-bounce duration-[3000ms]">
+                            <div className="absolute left-1/2 -translate-x-1/2 top-[10%] bg-white p-4 rounded-2xl shadow-xl border border-gray-100 animate-bounce duration-[3000ms] z-50 w-max">
                                 <div className="flex items-center gap-3">
                                     <div className="bg-green-100 p-2 rounded-full text-green-600"><ShoppingBag size={20} /></div>
                                     <div>
