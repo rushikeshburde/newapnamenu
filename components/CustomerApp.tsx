@@ -1,11 +1,12 @@
 
+
 import React, { useState, useEffect } from 'react';
 import { ShoppingBag, Plus, Minus, Search, Star, ArrowLeft, ChevronRight, Clock, CheckCircle2, Utensils } from 'lucide-react';
 import { MenuItem, Order } from './types';
 
 interface CustomerAppProps {
     tableNumber: string;
-    restaurantId: number | null;
+    restaurantId: string | null;
     menuItems: MenuItem[];
     onPlaceOrder: (items: { item: MenuItem; count: number }[], total: number) => Promise<void>;
     activeOrder: Order | null;
@@ -18,12 +19,23 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({ tableNumber, restauran
     const [activeCategory, setActiveCategory] = useState('All');
     const [searchTerm, setSearchTerm] = useState('');
 
-    // Automatically switch to track view if there is an active order
+    const hasRedirected = React.useRef(false);
+
+    // Automatically switch to track view if there is an active order (only once)
     useEffect(() => {
-        if (activeOrder && activeOrder.status !== 'completed') {
+        if (activeOrder && activeOrder.status !== 'completed' && !hasRedirected.current) {
             setView('track');
+            hasRedirected.current = true;
         }
     }, [activeOrder]);
+
+    const handleBack = () => {
+        if (view === 'cart' || view === 'track') {
+            setView('menu');
+        } else {
+            onBack();
+        }
+    };
 
     const categories = ['All', ...Array.from(new Set(menuItems.map(i => i.category)))];
 
@@ -63,15 +75,22 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({ tableNumber, restauran
     const filteredItems = menuItems.filter(item => {
         const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
         const matchesCategory = activeCategory === 'All' || item.category === activeCategory;
-        return matchesSearch && matchesCategory && item.stock;
+        // Default stock to true if undefined
+        const inStock = item.stock !== false;
+        return matchesSearch && matchesCategory && inStock;
     });
 
     if (view === 'track' && activeOrder) {
         return (
             <div className="min-h-screen bg-gray-50 flex flex-col relative overflow-hidden">
-                <div className="bg-white p-6 shadow-sm z-10">
-                    <h1 className="text-xl font-bold text-gray-900">Order Status</h1>
-                    <p className="text-sm text-gray-500">Order ID: {activeOrder.id}</p>
+                <div className="bg-white p-4 shadow-sm z-10 flex items-center gap-3">
+                    <button onClick={handleBack} className="p-2 -ml-2 hover:bg-gray-100 rounded-full">
+                        <ArrowLeft size={24} />
+                    </button>
+                    <div>
+                        <h1 className="text-xl font-bold text-gray-900">Order Status</h1>
+                        <p className="text-sm text-gray-500">Order ID: {activeOrder.id}</p>
+                    </div>
                 </div>
 
                 <div className="flex-1 p-6 flex flex-col items-center justify-center text-center">
@@ -114,14 +133,16 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({ tableNumber, restauran
                     </div>
                 </div>
 
-                {activeOrder.status === 'ready' && (
-                    <div className="p-4">
-                        <button onClick={() => setView('menu')} className="w-full bg-primary-600 text-white py-4 rounded-xl font-bold shadow-lg shadow-primary-200">
-                            Order More Items
-                        </button>
-                    </div>
-                )}
-            </div>
+                {
+                    activeOrder.status === 'ready' && (
+                        <div className="p-4">
+                            <button onClick={() => setView('menu')} className="w-full bg-primary-600 text-white py-4 rounded-xl font-bold shadow-lg shadow-primary-200">
+                                Order More Items
+                            </button>
+                        </div>
+                    )
+                }
+            </div >
         );
     }
 
@@ -129,7 +150,7 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({ tableNumber, restauran
         return (
             <div className="min-h-screen bg-white flex flex-col">
                 <div className="p-4 border-b border-gray-100 flex items-center gap-4 sticky top-0 bg-white z-10">
-                    <button onClick={() => setView('menu')} className="p-2 hover:bg-gray-100 rounded-full">
+                    <button onClick={handleBack} className="p-2 hover:bg-gray-100 rounded-full">
                         <ArrowLeft size={24} />
                     </button>
                     <h1 className="text-xl font-bold">Your Cart</h1>
@@ -188,7 +209,7 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({ tableNumber, restauran
             <header className="bg-white px-4 pt-4 pb-2 sticky top-0 z-20 shadow-sm">
                 <div className="flex justify-between items-center mb-4">
                     <div className="flex items-center gap-3">
-                        <button onClick={onBack} className="p-2 -ml-2 text-gray-400 hover:text-gray-900">
+                        <button onClick={handleBack} className="p-2 -ml-2 text-gray-400 hover:text-gray-900">
                             <ArrowLeft size={20} />
                         </button>
                         <div>

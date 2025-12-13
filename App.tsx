@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-// Removed unused lucide-react imports
+import { Routes, Route, useNavigate, useLocation, matchPath, Navigate } from 'react-router-dom';
 import { Navbar, Hero, Features, HowItWorks, Pricing, CTA, Footer } from './components/landing';
 import { Dashboard } from './components/Dashboard';
-// Removed unused MobileMenu import
 import { CustomerApp } from './components/CustomerApp';
 import { ManagerDashboard } from './components/ManagerDashboard';
 import { ManagerLogin } from './components/ManagerLogin';
@@ -20,6 +19,7 @@ import { orderService } from './services/orderService';
 import { customerService } from './services/customerService';
 import { restaurantService } from './services/restaurantService';
 
+<<<<<<< HEAD
 
 type ViewState = 'landing' | 'dashboard' | 'customer_menu' | 'login' | 'manager_dashboard' | 'manager_login' | 'features' | 'how-it-works' | 'pricing' | 'about' | 'blogs' | 'contact';
 
@@ -49,6 +49,13 @@ const AppContent: React.FC = () => {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+=======
+const AppRoutes: React.FC = () => {
+  const { currentUser } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+>>>>>>> 6005e04b37789473f2e49e6d152af9235e660492
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -59,8 +66,27 @@ const AppContent: React.FC = () => {
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
-  const [activeTable, setActiveTable] = useState<string>('12'); // Default to 12 or from URL
+  const [activeTable, setActiveTable] = useState<string>('12'); // Default to 12
   const [isLoading, setIsLoading] = useState(true);
+
+  // Compatibility adapter for legacy components using setView
+  const setView = (view: string) => {
+    switch (view) {
+      case 'landing': navigate('/'); break;
+      case 'dashboard': navigate('/dashboard'); break;
+      case 'customer_menu': navigate('/menu/demo'); break; // Fallback to demo or active restaurant
+      case 'login': navigate('/login'); break;
+      case 'manager_login': navigate('/manager/login'); break;
+      case 'manager_dashboard': navigate('/manager/dashboard'); break;
+      case 'features': navigate('/features'); break;
+      case 'how-it-works': navigate('/how-it-works'); break;
+      case 'pricing': navigate('/pricing'); break;
+      case 'about': navigate('/about'); break;
+      case 'blogs': navigate('/blogs'); break;
+      case 'contact': navigate('/contact'); break;
+      default: navigate('/' + view);
+    }
+  };
 
   // Helper for sound notification
   const playNotificationSound = () => {
@@ -116,15 +142,28 @@ const AppContent: React.FC = () => {
   // Initialize Data
   useEffect(() => {
     async function initData() {
+<<<<<<< HEAD
       const managerAuth = sessionStorage.getItem('managerAuth');
       const managerRestaurantId = sessionStorage.getItem('managerRestaurantId');
 
       if (!currentUser && !managerAuth && !window.location.search.includes('mode=customer')) return;
+=======
+      // 1. Determine Identity (Manager vs Owner)
+      const managerAuth = sessionStorage.getItem('managerAuth');
+      const managerRestaurantId = sessionStorage.getItem('managerRestaurantId');
 
-      try {
-        setIsLoading(true);
-        let targetRestaurantId: string | null = null;
+      // 2. Parse URL Params
+      const params = new URLSearchParams(window.location.search);
+      // matchPath is useful but we can also rely on the fact that if we are in /menu/:id, we want that ID.
+      const customerMatch = matchPath('/menu/:restaurantId', location.pathname);
+      const urlRestaurantId = params.get('restaurantId') || customerMatch?.params?.restaurantId;
+      const urlTable = params.get('table');
+>>>>>>> 6005e04b37789473f2e49e6d152af9235e660492
 
+      let targetRestaurantId: string | null = null;
+      let targetTable = '12';
+
+<<<<<<< HEAD
         const params = new URLSearchParams(window.location.search);
         const urlMode = params.get('mode');
         const urlRestaurantId = params.get('restaurantId');
@@ -146,10 +185,31 @@ const AppContent: React.FC = () => {
         } else if (managerAuth && managerRestaurantId) {
           targetRestaurantId = managerRestaurantId;
           setRestaurantId(targetRestaurantId);
+=======
+      // 3. Logic to determine which restaurant to load
+      // If explicit URL param exists, it takes precedence (Visitor Mode)
+      if (urlRestaurantId) {
+        targetRestaurantId = urlRestaurantId;
+        if (urlTable) targetTable = urlTable;
+      }
+      // Otherwise, if logged in as Owner, use Owner's Restaurant (Dashboard Mode)
+      else if (currentUser) {
+        let restaurant = await restaurantService.getRestaurant();
+        if (!restaurant) {
+          restaurant = await restaurantService.createRestaurant("My Restaurant");
+>>>>>>> 6005e04b37789473f2e49e6d152af9235e660492
         }
+        targetRestaurantId = restaurant.id;
+      }
+      // Otherwise, if Manager, use Manager's Restaurant
+      else if (managerAuth && managerRestaurantId) {
+        targetRestaurantId = managerRestaurantId;
+      }
 
-        if (!targetRestaurantId) return;
+      // If we still don't have an ID and we are not on landing page, maybe default to demo?
+      // But for now, just handle what we have.
 
+<<<<<<< HEAD
         const [items, initialOrders, initialCustomers] = await Promise.all([
           menuService.fetchMenuItems(targetRestaurantId),
           orderService.fetchOrders(targetRestaurantId),
@@ -175,12 +235,71 @@ const AppContent: React.FC = () => {
       } catch (error) {
         console.error("Failed to initialize data:", error);
       } finally {
+=======
+      if (!targetRestaurantId) {
+        setRestaurantId(null);
+>>>>>>> 6005e04b37789473f2e49e6d152af9235e660492
         setIsLoading(false);
+        return;
+      }
+
+      // 4. Update State & Fetch Data
+      // Always update if we haven't set it, OR if it changed.
+      if (restaurantId !== targetRestaurantId || activeTable !== targetTable) {
+        setRestaurantId(targetRestaurantId);
+        setActiveTable(targetTable);
+
+        try {
+          setIsLoading(true);
+          // Fetch Data
+          const [items, initialOrders, initialCustomers] = await Promise.all([
+            menuService.fetchMenuItems(targetRestaurantId),
+            orderService.fetchOrders(targetRestaurantId),
+            customerService.fetchCustomers(targetRestaurantId)
+          ]);
+
+          setMenuItems(items);
+          setOrders(initialOrders);
+          setCustomers(initialCustomers);
+
+          // Find active order for table
+          const existingOrder = initialOrders.find(o => o.table === targetTable && o.status !== 'completed');
+          if (existingOrder) setActiveOrder(existingOrder);
+
+          // 5. Subscribe to Real-time Orders (CRITICAL for KOT)
+          // Unsubscribe previous listener if any? (React useEffect cleanup handles this if we return)
+          // Actually, we are in an async function inside useEffect. We need to be careful about cleanup.
+          // For simplicity, we will assume this effect re-runs when restaurantId changes, so we can just set up subscription.
+          // Ideally, we should store unsubscribe function.
+        } catch (error) {
+          console.error("Failed to initialize data:", error);
+        } finally {
+          setIsLoading(false);
+        }
       }
     }
 
     initData();
-  }, [currentUser]);
+  }, [currentUser, location.pathname, restaurantId]);
+
+  // Separate Effect for Subscription to handle Cleanup properly
+  useEffect(() => {
+    if (!restaurantId) return;
+
+    const unsubscribe = orderService.subscribeToOrders(restaurantId, (updatedOrders) => {
+      setOrders(updatedOrders);
+      // Update active order if it belongs to current table
+      const active = updatedOrders.find(o => o.table === activeTable && o.status !== 'completed');
+      setActiveOrder(active || null);
+
+      // Notification check
+      if (updatedOrders.length > orders.length) {
+        playNotificationSound();
+      }
+    });
+
+    return () => unsubscribe();
+  }, [restaurantId, activeTable]); // Re-subscribe if ID changes
 
   useEffect(() => {
     const handleScroll = () => {
@@ -277,6 +396,7 @@ const AppContent: React.FC = () => {
     setNotifications(prev => prev.filter(n => n.id !== id));
   };
 
+<<<<<<< HEAD
   const navProps = {
     scrolled,
     isMenuOpen,
@@ -322,6 +442,98 @@ const AppContent: React.FC = () => {
       } />
 
       <Route path="/menu" element={
+=======
+  const scrollToSection = (id: string) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+      setIsMenuOpen(false);
+    }
+  };
+
+  const PublicLayout = ({ children }: { children: React.ReactNode }) => (
+    <div className="min-h-screen flex flex-col bg-white font-sans text-slate-900">
+      <Navbar
+        scrolled={scrolled}
+        isMenuOpen={isMenuOpen}
+        setIsMenuOpen={setIsMenuOpen}
+        scrollToSection={scrollToSection}
+        currentUser={currentUser}
+        setView={setView}
+      />
+      {children}
+      <Footer />
+    </div>
+  );
+
+  return (
+    <Routes>
+      {/* Landing Pages */}
+      <Route path="/" element={
+        <PublicLayout>
+          <Hero setView={setView} currentUser={currentUser} />
+          <Features />
+          <HowItWorks />
+          <Pricing scrollToSection={scrollToSection} />
+          <CTA scrollToSection={scrollToSection} setView={setView} />
+        </PublicLayout>
+      } />
+
+      <Route path="/features" element={<PublicLayout><FeaturesPage /></PublicLayout>} />
+      <Route path="/how-it-works" element={<PublicLayout><HowItWorksPage /></PublicLayout>} />
+      <Route path="/pricing" element={<PublicLayout><PricingPage /></PublicLayout>} />
+      <Route path="/about" element={<PublicLayout><AboutPage /></PublicLayout>} />
+      <Route path="/blogs" element={<PublicLayout><BlogsPage /></PublicLayout>} />
+      <Route path="/contact" element={<PublicLayout><ContactUsPage /></PublicLayout>} />
+
+      {/* Auth Routes */}
+      <Route path="/login" element={
+        <Login onSuccess={() => navigate('/dashboard')} onBack={() => navigate('/')} />
+      } />
+      <Route path="/manager/login" element={
+        <ManagerLogin onSuccess={() => navigate('/manager/dashboard')} onBack={() => navigate('/')} />
+      } />
+
+      {/* Dashboard Routes */}
+      <Route path="/dashboard" element={
+        currentUser ? (
+          <Dashboard
+            onBack={() => navigate('/')}
+            orders={orders}
+            menuItems={menuItems}
+            customers={customers}
+            notifications={notifications}
+            onUpdateOrderStatus={handleUpdateOrderStatus}
+            onDeleteOrder={handleDeleteOrder}
+            onUpdateMenuItem={handleUpdateMenuItem}
+            onDeleteMenuItem={handleDeleteMenuItem}
+            onSimulateScan={() => navigate('/menu/demo')}
+            onDismissNotification={handleDismissNotification}
+            restaurantId={restaurantId}
+          />
+        ) : (
+          <Navigate to="/login" />
+        )
+      } />
+
+      <Route path="/manager/dashboard" element={
+        // Simplified manager protection check
+        sessionStorage.getItem('managerAuth') ? (
+          <ManagerDashboard
+            onBack={() => navigate('/')}
+            orders={orders}
+            onUpdateOrderStatus={handleUpdateOrderStatus}
+            onDeleteOrder={handleDeleteOrder}
+            onSimulateScan={() => navigate('/menu/demo')}
+          />
+        ) : (
+          <Navigate to="/manager/login" />
+        )
+      } />
+
+      {/* Customer App */}
+      <Route path="/menu/:restaurantId" element={
+>>>>>>> 6005e04b37789473f2e49e6d152af9235e660492
         <CustomerApp
           tableNumber={activeTable}
           restaurantId={restaurantId || ''}
@@ -332,6 +544,7 @@ const AppContent: React.FC = () => {
         />
       } />
 
+<<<<<<< HEAD
       {/* Layout Routes */}
       <Route element={<Layout navProps={navProps} />}>
         <Route path="/" element={
@@ -353,6 +566,10 @@ const AppContent: React.FC = () => {
 
       {/* Fallback */}
       <Route path="*" element={<Navigate to="/" replace />} />
+=======
+      {/* Fallback */}
+      <Route path="*" element={<Navigate to="/" />} />
+>>>>>>> 6005e04b37789473f2e49e6d152af9235e660492
     </Routes>
   );
 };
@@ -360,7 +577,7 @@ const AppContent: React.FC = () => {
 const App: React.FC = () => {
   return (
     <AuthProvider>
-      <AppContent />
+      <AppRoutes />
     </AuthProvider>
   );
 };
