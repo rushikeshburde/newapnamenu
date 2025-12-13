@@ -21,7 +21,12 @@ export const Features: React.FC = () => {
                 <FeatureScroll />
 
                 {/* Expanded Feature Cards Section - Wrapped in a container for the scroll stack to work */}
-                <div className="mt-32 h-[800px] relative">
+                <div className="mt-12 h-[800px] relative">
+                    <div className="text-center mb-8">
+                        <span className="inline-block px-4 py-1.5 bg-primary-100 text-primary-700 text-[40px] leading-tight font-bold rounded-full tracking-wide uppercase">
+                            Features
+                        </span>
+                    </div>
                     <FeatureCards />
                 </div>
             </div>
