@@ -3,7 +3,7 @@ import { Routes, Route, useNavigate, useLocation, matchPath, Navigate } from 're
 import { Navbar, Hero, Features, HowItWorks, Pricing, CTA, Footer } from './components/landing';
 import { Dashboard } from './components/Dashboard';
 import { CustomerApp } from './components/CustomerApp';
-import { Onboarding } from './components/Onboarding';
+import { Onboarding } from './components/OnboardingPage';
 import { ManagerDashboard } from './components/ManagerDashboard';
 import { ManagerLogin } from './components/ManagerLogin';
 import AboutPage from './components/pages/AboutPage';
@@ -61,7 +61,7 @@ const AppRoutes: React.FC = () => {
   const playNotificationSound = () => {
     try {
       const sound = new Audio("https://codeskulptor-demos.commondatastorage.googleapis.com/pang/pop.mp3");
-      sound.volume = 0.5;
+      sound.volume = 1;
       sound.play().catch(e => console.error("Sound play failed", e));
     } catch (e) {
       console.error("Audio error", e);

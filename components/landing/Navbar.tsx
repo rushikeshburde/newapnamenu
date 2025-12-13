@@ -23,10 +23,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2 cursor-pointer group" onClick={() => setView('landing')}>
-                        <div className="bg-primary-600 text-white p-2 rounded-lg shadow-lg shadow-primary-200 group-hover:bg-primary-700 transition-colors">
-                            <QrCode size={24} />
-                        </div>
-                        <span className="font-bold text-2xl text-gray-900 tracking-tight">Apna Menu</span>
+                        <img src="/images/logo1.png" alt="Apna Menu" className="h-12 w-auto object-contain" />
                     </div>
 
                     <div className="hidden md:flex items-center gap-6">

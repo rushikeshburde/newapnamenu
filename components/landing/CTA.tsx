@@ -1,5 +1,6 @@
 import React from 'react';
 import { QrCode, Globe } from 'lucide-react';
+import { ContainerScroll } from '../ui/ContainerScroll';
 
 interface CTAProps {
     scrollToSection: (id: string) => void;
@@ -8,28 +9,37 @@ interface CTAProps {
 
 export const CTA: React.FC<CTAProps> = ({ scrollToSection, setView }) => {
     return (
-        <section className="py-24 bg-white">
-            <div className="max-w-5xl mx-auto px-4">
-                <div className="bg-primary-600 rounded-[3rem] p-12 text-center relative overflow-hidden shadow-2xl shadow-primary-900/30">
-                    {/* Abstract Circles */}
-                    <div className="absolute top-0 left-0 w-64 h-64 bg-white opacity-10 rounded-full -translate-x-1/2 -translate-y-1/2"></div>
-                    <div className="absolute bottom-0 right-0 w-96 h-96 bg-primary-900 opacity-20 rounded-full translate-x-1/3 translate-y-1/3"></div>
-
-                    <div className="relative z-10">
-                        <h2 className="text-3xl md:text-5xl font-bold text-white mb-6 tracking-tight">Ready to modernize your restaurant?</h2>
-                        <p className="text-primary-100 text-lg mb-10 max-w-2xl mx-auto">Join 5,000+ restaurants using Apna Menu to streamline operations and delight customers today.</p>
+        <section className="bg-gray-50 overflow-hidden">
+            <ContainerScroll
+                titleComponent={
+                    <div className="flex flex-col items-center justify-center">
+                        <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-6 tracking-tight">
+                            Ready to modernize <br />
+                            <span className="text-primary-600">your restaurant?</span>
+                        </h2>
+                        <p className="text-gray-600 text-lg mb-10 max-w-2xl mx-auto">
+                            Join 5,000+ restaurants using Apna Menu to streamline operations and delight customers today.
+                        </p>
                         <div className="flex flex-col sm:flex-row justify-center gap-4">
-                            <button onClick={() => scrollToSection('pricing')} className="bg-white text-primary-600 px-8 py-4 rounded-full font-bold text-lg shadow-lg hover:bg-gray-50 hover:scale-105 transition-all">
+                            <button onClick={() => scrollToSection('pricing')} className="bg-primary-600 text-white px-8 py-4 rounded-full font-bold text-lg shadow-lg hover:bg-primary-700 hover:scale-105 transition-all">
                                 Start Your 14-Day Free Trial
                             </button>
-                            <button onClick={() => setView('dashboard')} className="bg-primary-700 border border-primary-500 text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-primary-800 transition-all">
+                            <button onClick={() => setView('dashboard')} className="bg-white border border-gray-200 text-gray-900 px-8 py-4 rounded-full font-bold text-lg hover:bg-gray-50 transition-all">
                                 Schedule a Demo
                             </button>
                         </div>
-                        <p className="mt-6 text-primary-200 text-sm">No credit card required. Cancel anytime.</p>
+                        <p className="mt-6 text-gray-500 text-sm">No credit card required. Cancel anytime.</p>
                     </div>
-                </div>
-            </div>
+                }
+            >
+                <img
+                    src="/images/smart_qr_code_menu.png"
+                    alt="Apna Menu Dashboard"
+                    height={720}
+                    width={1400}
+                    className="mx-auto rounded-2xl object-cover h-full object-left-top draggable-false"
+                />
+            </ContainerScroll>
         </section>
     );
 };
