@@ -49,7 +49,7 @@ const BlogsPage: React.FC = () => {
                     <p className="text-xl text-gray-600">Trends, tips, and technology for modern restaurateurs.</p>
                 </div>
 
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
                     {blogs.map((blog) => (
                         <article key={blog.id} className="bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-100 hover:shadow-xl transition-all hover:-translate-y-1 duration-300 flex flex-col h-full">
                             <div className="relative h-48 overflow-hidden">

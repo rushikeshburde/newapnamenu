@@ -27,7 +27,7 @@ const PricingPage: React.FC = () => {
                     </div>
 
                     {/* Pro */}
-                    <div className="bg-gray-900 rounded-3xl p-8 shadow-2xl scale-105 border border-gray-800 relative">
+                    <div className="bg-gray-900 rounded-3xl p-8 shadow-2xl transform scale-100 md:scale-105 border border-gray-800 relative my-4 md:my-0">
                         <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase">Popular</div>
                         <h3 className="text-xl font-bold text-white mb-2">Pro</h3>
                         <div className="text-4xl font-bold text-white mb-6">₹899<span className="text-lg text-gray-400 font-normal">/mo</span></div>

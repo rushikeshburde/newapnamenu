@@ -17,7 +17,7 @@ const AboutPage: React.FC = () => {
                     <div className="absolute inset-0 bg-slate-900/90 mix-blend-multiply"></div>
                 </div>
 
-                <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+                <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
                     <div className="max-w-4xl">
                         {/* Label with yellow accent */}
                         <div className="inline-block mb-8">
@@ -171,7 +171,7 @@ const RotatingText = () => {
     }, [displayedText, isDeleting, index, words]);
 
     return (
-        <h2 className="text-5xl md:text-7xl font-bold text-gray-900">
+        <h2 className="text-3xl md:text-5xl lg:text-7xl font-bold text-gray-900">
             It's our <span className="text-primary-600 inline-block min-w-[20px]">{displayedText}</span>
             <span className="animate-pulse text-primary-600">|</span>
         </h2>

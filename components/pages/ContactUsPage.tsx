@@ -23,7 +23,7 @@ const ContactUsPage: React.FC = () => {
                     <p className="text-xl text-gray-600">Have questions about ApnaMenu? We're here to help.</p>
                 </div>
 
-                <div className="grid lg:grid-cols-3 gap-12">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
                     {/* Contact Info */}
                     <div className="lg:col-span-1 space-y-8">
                         <div className="bg-white p-8 rounded-2xl shadow-sm">
