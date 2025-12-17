@@ -1,6 +1,7 @@
 import React from 'react';
-import { QrCode, Globe } from 'lucide-react';
+import { QrCode, Globe, Mail, Phone, MapPin, Instagram, Facebook, Linkedin, Twitter } from 'lucide-react';
 import { ContainerScroll } from '../ui/ContainerScroll';
+import { Link } from 'react-router-dom';
 
 interface CTAProps {
     scrollToSection: (id: string) => void;
@@ -57,43 +58,90 @@ export const Footer: React.FC = () => {
                             <span className="font-bold text-xl tracking-tight">Apna Menu</span>
                         </div>
                         <p className="text-sm text-gray-500 leading-relaxed mb-6">
-                            Helping restaurants go contactless with beautiful digital menus. Simple, fast, and affordable.
+                            Apna Menu helps restaurants run smarter with AI-powered digital menus, QR-based ordering, and modern dining tools. Simple to use, affordable, and built for Indian restaurants.
                         </p>
                         <div className="flex gap-4">
-                            {[1, 2, 3].map(i => (
-                                <div key={i} className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-primary-100 hover:text-primary-600 transition-colors cursor-pointer">
-                                    <div className="w-4 h-4 bg-current rounded-sm"></div>
-                                </div>
-                            ))}
+                            <a
+                                href="https://www.instagram.com/apna_menu_official/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-pink-100 hover:text-pink-600 transition-colors cursor-pointer"
+                            >
+                                <Instagram size={18} />
+                            </a>
+                            <a
+                                href="#"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-blue-100 hover:text-blue-600 transition-colors cursor-pointer"
+                            >
+                                <Facebook size={18} />
+                            </a>
+                            <a
+                                href="#"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-blue-100 hover:text-blue-700 transition-colors cursor-pointer"
+                            >
+                                <Linkedin size={18} />
+                            </a>
+                            <a
+                                href="#"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 hover:text-gray-900 transition-colors cursor-pointer"
+                            >
+                                <Twitter size={18} />
+                            </a>
                         </div>
                     </div>
 
                     <div>
                         <h4 className="text-gray-900 font-bold mb-6">Product</h4>
                         <ul className="space-y-4 text-sm text-gray-600">
-                            <li><a href="#" className="hover:text-primary-600 transition-colors">Features</a></li>
-                            <li><a href="#" className="hover:text-primary-600 transition-colors">Pricing</a></li>
-                            <li><a href="#" className="hover:text-primary-600 transition-colors">Showcase</a></li>
-                            <li><a href="#" className="hover:text-primary-600 transition-colors">Integration</a></li>
+                            <li><Link to="/about" className="hover:text-primary-600 transition-colors">About</Link></li>
+                            <li><Link to="/features" className="hover:text-primary-600 transition-colors">Features</Link></li>
+                            <li><Link to="/how-it-works" className="hover:text-primary-600 transition-colors">How It Works</Link></li>
+                            <li><Link to="/pricing" className="hover:text-primary-600 transition-colors">Pricing</Link></li>
+                            <li><Link to="/menu/demo" className="hover:text-primary-600 transition-colors">Demo Menu</Link></li>
+                            <li><Link to="/features" className="hover:text-primary-600 transition-colors">AI Features</Link></li>
+                            <li><Link to="/pricing" className="hover:text-primary-600 transition-colors">FAQs</Link></li>
+                            <li><Link to="/contact" className="hover:text-primary-600 transition-colors">Contact</Link></li>
                         </ul>
                     </div>
 
                     <div>
                         <h4 className="text-gray-900 font-bold mb-6">Resources</h4>
                         <ul className="space-y-4 text-sm text-gray-600">
-                            <li><a href="#" className="hover:text-primary-600 transition-colors">Blog</a></li>
+                            <li><Link to="/blogs" className="hover:text-primary-600 transition-colors">Blog</Link></li>
                             <li><a href="#" className="hover:text-primary-600 transition-colors">Help Center</a></li>
                             <li><a href="#" className="hover:text-primary-600 transition-colors">QR Code Generator</a></li>
-                            <li><a href="#" className="hover:text-primary-600 transition-colors">Restaurant Tips</a></li>
+                            <li><a href="#" className="hover:text-primary-600 transition-colors">Restaurant Growth Tips</a></li>
                         </ul>
                     </div>
 
                     <div>
                         <h4 className="text-gray-900 font-bold mb-6">Contact</h4>
                         <ul className="space-y-4 text-sm text-gray-600">
-                            <li className="flex items-center gap-2"><Globe size={16} className="text-primary-500" /> Mumbai, India</li>
-                            <li className="flex items-center gap-2">support@apnamenu.com</li>
-                            <li className="flex items-center gap-2">+91 98765 43210</li>
+                            <li className="flex items-start gap-3">
+                                <MapPin size={18} className="text-primary-500 flex-shrink-0 mt-0.5" />
+                                <a
+                                    href="https://maps.google.com/?q=Plot No. 34, 1st Floor, Prakash Bhawan, Clark Town, near Kadbi Square, Sadar, Nagpur, Maharashtra 440004"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="hover:text-primary-600 transition-colors"
+                                >
+                                    Plot No. 34, 1st Floor, Prakash Bhawan, Clark Town, near Kadbi Square, Sadar, Nagpur, Maharashtra 440004
+                                </a>
+                            </li>
+                            <li className="flex items-center gap-3">
+                                <Mail size={18} className="text-primary-500 flex-shrink-0" />
+                                <a href="mailto:support@apnamenu.in" className="hover:text-primary-600 transition-colors">support@apnamenu.in</a>
+                            </li>
+                            <li className="flex items-center gap-3">
+                                <Phone size={18} className="text-primary-500 flex-shrink-0" />
+                                <a href="tel:+917588824229" className="hover:text-primary-600 transition-colors">+91 75888 24229</a>
+                            </li>
                         </ul>
                     </div>
                 </div>
@@ -103,8 +151,8 @@ export const Footer: React.FC = () => {
                         © 2025 Apna Menu. All rights reserved.
                     </p>
                     <div className="flex gap-6 text-sm text-gray-500">
-                        <a href="#" className="hover:text-gray-900">Privacy Policy</a>
-                        <a href="#" className="hover:text-gray-900">Terms of Service</a>
+                        <Link to="/privacy" className="hover:text-gray-900">Privacy Policy</Link>
+                        <Link to="/terms" className="hover:text-gray-900">Terms of Service</Link>
                     </div>
                 </div>
             </div>
