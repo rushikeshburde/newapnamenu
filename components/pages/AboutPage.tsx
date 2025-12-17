@@ -107,28 +107,7 @@ const AboutPage: React.FC = () => {
                 </div>
             </section>
 
-            {/* Team Section */}
-            <section className="py-20 bg-white">
-                <div className="max-w-7xl mx-auto px-4 text-center">
-                    <h2 className="text-3xl font-bold text-gray-900 mb-12">Meet the Team</h2>
-                    <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-                        {[
-                            { name: "Arjun Mehta", role: "Co-Founder & CEO", img: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=1974&auto=format&fit=crop" },
-                            { name: "Priya Sharma", role: "CTO", img: "https://images.unsplash.com/photo-1573496359-7013ac2bebbzs?q=80&w=2069&auto=format&fit=crop" },
-                            { name: "Rahul Verma", role: "Head of Design", img: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=2070&auto=format&fit=crop" },
-                            { name: "Ananya Singh", role: "Product Manager", img: "https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=1961&auto=format&fit=crop" }
-                        ].map((member, i) => (
-                            <div key={i} className="group">
-                                <div className="relative overflow-hidden rounded-2xl mb-4 aspect-[3/4]">
-                                    <img src={member.img} alt={member.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                                </div>
-                                <h3 className="text-xl font-bold text-gray-900">{member.name}</h3>
-                                <p className="text-primary-600">{member.role}</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
+
         </div>
     );
 };

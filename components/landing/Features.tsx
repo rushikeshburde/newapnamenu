@@ -26,7 +26,7 @@ export const Features: React.FC = () => {
                     <div className="text-center mb-8">
                         <SplitText
                             text="Features"
-                            className="inline-block px-4 py-1.5 bg-primary-100 text-primary-700 text-[40px] leading-tight font-bold rounded-full tracking-wide uppercase"
+                            className="inline-block text-primary-600 text-[40px] leading-tight font-bold tracking-wide uppercase"
                             delay={100}
                             duration={0.6}
                             ease="power3.out"
@@ -88,36 +88,59 @@ const FeatureCards = () => {
             useWindowScroll={true}
         >
             {cards.map((card, idx) => (
-                <ScrollStackItem key={idx} itemClassName="bg-gradient-to-r from-gray-50 to-white border border-gray-100 shadow-xl overflow-hidden">
-                    <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center h-full">
-                        <div className={`order-2 ${idx % 2 === 0 ? 'md:order-1' : 'md:order-2'} flex flex-col justify-center`}>
-                            <div>
-                                <span className="inline-block px-4 py-1.5 bg-primary-100 text-primary-700 text-sm font-bold rounded-full mb-6 tracking-wide uppercase">
-                                    {card.tag}
+                <ScrollStackItem key={idx} itemClassName="bg-white rounded-2xl md:rounded-3xl shadow-xl border border-gray-100 overflow-hidden transform transition-all duration-300">
+                    <div className="flex flex-col md:grid md:grid-cols-2 h-full">
+                        {/* Mobile Header (Visible < md) */}
+                        <div className="md:hidden pt-6 px-5 pb-3 bg-white">
+                            <span className="inline-block px-3 py-1 bg-primary-100/50 text-primary-700 text-xs font-bold rounded-full mb-3 tracking-wide uppercase">
+                                {card.tag}
+                            </span>
+                            <div className="flex gap-3 items-start">
+                                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-gray-900 text-white flex items-center justify-center font-bold text-xs mt-0.5">
+                                    {idx + 1}
                                 </span>
-                                <div className="flex gap-4 items-start mb-4">
-                                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gray-900 text-white flex items-center justify-center font-bold text-sm mt-1">
-                                        {idx + 1}
-                                    </div>
-                                    <h3 className="text-2xl md:text-3xl font-bold text-gray-900">{card.title}</h3>
-                                </div>
-                                <p className="text-lg text-gray-600 leading-relaxed mb-8 ml-12">
-                                    {card.desc}
-                                </p>
-                                <button className="ml-12 text-primary-600 font-bold hover:text-primary-800 transition-colors flex items-center gap-2 group hover:gap-3">
-                                    Learn more <span className="transform transition-transform group-hover:translate-x-1">→</span>
-                                </button>
+                                <h3 className="text-xl font-bold text-gray-900 leading-tight">
+                                    {card.title}
+                                </h3>
                             </div>
                         </div>
-                        <div className={`order-1 ${idx % 2 === 0 ? 'md:order-2' : 'md:order-1'} h-full min-h-[300px]`}>
-                            <div className="relative rounded-2xl overflow-hidden shadow-lg h-full max-h-[400px]">
-                                <img
-                                    src={card.image}
-                                    alt={card.title}
-                                    className="w-full h-full object-cover"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none"></div>
+
+                        {/* Image Section */}
+                        <div className={`relative w-full h-56 sm:h-64 md:h-full min-h-[220px] md:min-h-[400px] bg-gray-50 ${idx % 2 === 0 ? 'md:order-2' : 'md:order-1'}`}>
+                            <img
+                                src={card.image}
+                                alt={card.title}
+                                className="w-full h-full object-cover"
+                            />
+                            {/* Mobile Bottom Shade */}
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent md:hidden pointer-events-none"></div>
+                        </div>
+
+                        {/* Desktop Content & Mobile Body */}
+                        <div className={`p-5 pt-4 md:p-10 md:flex md:flex-col md:justify-center bg-white ${idx % 2 === 0 ? 'md:order-1' : 'md:order-2'}`}>
+
+                            {/* Desktop Header (Visible >= md) */}
+                            <div className="hidden md:block mb-6">
+                                <span className="inline-block px-4 py-1.5 bg-primary-100 text-primary-700 text-sm font-bold rounded-full mb-5 tracking-wide uppercase">
+                                    {card.tag}
+                                </span>
+                                <div className="flex gap-4 items-start">
+                                    <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gray-900 text-white flex items-center justify-center font-bold text-lg mt-1">
+                                        {idx + 1}
+                                    </div>
+                                    <h3 className="text-3xl lg:text-4xl font-bold text-gray-900 leading-tight">
+                                        {card.title}
+                                    </h3>
+                                </div>
                             </div>
+
+                            <p className="text-gray-600 text-base md:text-lg leading-relaxed mb-6 md:mb-8">
+                                {card.desc}
+                            </p>
+
+                            <button className="text-primary-600 font-bold hover:text-primary-800 transition-colors flex items-center gap-2 group hover:gap-3 text-sm md:text-base">
+                                Learn more <span className="transform transition-transform group-hover:translate-x-1">→</span>
+                            </button>
                         </div>
                     </div>
                 </ScrollStackItem>
