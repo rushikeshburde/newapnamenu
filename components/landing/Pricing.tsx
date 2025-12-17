@@ -7,6 +7,14 @@ interface PricingProps {
 }
 
 export const Pricing: React.FC<PricingProps> = ({ scrollToSection }) => {
+    const [billingCycle, setBillingCycle] = React.useState<'monthly' | 'yearly'>('monthly');
+
+    const prices = {
+        starter: { monthly: 499, yearly: 399 },
+        pro: { monthly: 899, yearly: 719 },
+        business: { monthly: 1499, yearly: 1199 }
+    };
+
     return (
         <section className="py-24 bg-gray-50 relative overflow-hidden" id="pricing">
             <div className="absolute top-0 left-0 w-full h-full z-0 font-sans pointer-events-none">
@@ -29,11 +37,23 @@ export const Pricing: React.FC<PricingProps> = ({ scrollToSection }) => {
                     <h3 className="text-3xl font-bold text-gray-900 mb-4">Choose the plan that fits your growth</h3>
                     <p className="text-gray-600 text-lg">No hidden fees. No contracts. Cancel anytime.</p>
 
-                    {/* Toggle (Visual Only) */}
-                    <div className="mt-8 inline-flex bg-white p-1 rounded-full border border-gray-200 relative">
-                        <div className="w-1/2 h-full absolute left-0 bg-primary-100 rounded-full transition-all"></div>
-                        <button className="px-6 py-2 rounded-full text-sm font-bold text-primary-700 relative z-10">Monthly</button>
-                        <button className="px-6 py-2 rounded-full text-sm font-medium text-gray-500 relative z-10">Yearly <span className="text-[10px] text-green-600 font-bold ml-1">-20%</span></button>
+                    {/* Toggle */}
+                    <div className="mt-8 inline-flex bg-white p-1 rounded-full border border-gray-200 relative cursor-pointer" onClick={() => setBillingCycle(billingCycle === 'monthly' ? 'yearly' : 'monthly')}>
+                        <div
+                            className={`w-1/2 h-full absolute top-0 bg-primary-100 rounded-full transition-all duration-300 ease-in-out ${billingCycle === 'monthly' ? 'left-0' : 'left-1/2'}`}
+                        ></div>
+                        <button
+                            className={`px-6 py-2 rounded-full text-sm font-bold relative z-10 transition-colors duration-300 ${billingCycle === 'monthly' ? 'text-primary-700' : 'text-gray-500'}`}
+                            onClick={(e) => { e.stopPropagation(); setBillingCycle('monthly'); }}
+                        >
+                            Monthly
+                        </button>
+                        <button
+                            className={`px-6 py-2 rounded-full text-sm font-bold relative z-10 transition-colors duration-300 ${billingCycle === 'yearly' ? 'text-primary-700' : 'text-gray-500'}`}
+                            onClick={(e) => { e.stopPropagation(); setBillingCycle('yearly'); }}
+                        >
+                            Yearly <span className="text-[10px] text-green-600 font-extrabold ml-1">-20%</span>
+                        </button>
                     </div>
                 </div>
 
@@ -45,7 +65,7 @@ export const Pricing: React.FC<PricingProps> = ({ scrollToSection }) => {
                             <p className="text-gray-500 text-sm mt-1">For small cafes & trucks</p>
                         </div>
                         <div className="flex items-baseline gap-1 mb-6">
-                            <span className="text-4xl font-bold text-gray-900">₹499</span>
+                            <span className="text-4xl font-bold text-gray-900">₹{prices.starter[billingCycle]}</span>
                             <span className="text-gray-500">/mo</span>
                         </div>
                         <div className="flex-1">
@@ -67,7 +87,7 @@ export const Pricing: React.FC<PricingProps> = ({ scrollToSection }) => {
                             <p className="text-gray-400 text-sm mt-1">For busy restaurants</p>
                         </div>
                         <div className="flex items-baseline gap-1 mb-6">
-                            <span className="text-5xl font-bold text-white">₹899</span>
+                            <span className="text-5xl font-bold text-white">₹{prices.pro[billingCycle]}</span>
                             <span className="text-gray-400">/mo</span>
                         </div>
                         <div className="flex-1">
@@ -89,7 +109,7 @@ export const Pricing: React.FC<PricingProps> = ({ scrollToSection }) => {
                             <p className="text-gray-500 text-sm mt-1">For chains & franchises</p>
                         </div>
                         <div className="flex items-baseline gap-1 mb-6">
-                            <span className="text-4xl font-bold text-gray-900">₹1,499</span>
+                            <span className="text-4xl font-bold text-gray-900">₹{prices.business[billingCycle]}</span>
                             <span className="text-gray-500">/mo</span>
                         </div>
                         <div className="flex-1">

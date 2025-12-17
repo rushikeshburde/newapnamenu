@@ -74,7 +74,7 @@ const SeeSawPlank = () => {
                 onHoverEnd={() => setTilt(0)}
                 whileHover={{ scale: 1.1 }}
             >
-                <div className="w-32 h-32 md:w-40 md:h-40 bg-white rounded-2xl shadow-xl flex flex-col items-center justify-center border-4 border-primary-500 relative z-20">
+                <div className="w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40 bg-white rounded-2xl shadow-xl flex flex-col items-center justify-center border-4 border-primary-500 relative z-20">
                     <ChefHat size={48} className="text-primary-600 mb-2" />
                     <span className="font-bold text-gray-900 text-lg">Apna Menu</span>
                     <div className="absolute -bottom-12 left-1/2 -translate-x-1/2 w-1 h-12 bg-gray-400"></div>
@@ -88,7 +88,7 @@ const SeeSawPlank = () => {
                 onHoverEnd={() => setTilt(0)}
                 whileHover={{ scale: 1.1 }}
             >
-                <div className="w-32 h-32 md:w-40 md:h-40 bg-gray-200 rounded-2xl shadow-xl overflow-hidden relative z-20 transform rotate-3 border-4 border-gray-300 filter sepia-[.3]">
+                <div className="w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40 bg-gray-200 rounded-2xl shadow-xl overflow-hidden relative z-20 transform rotate-3 border-4 border-gray-300 filter sepia-[.3]">
                     <img
                         src="/images/old_worn_paper_menu.png"
                         alt="Old Menu"
