@@ -44,7 +44,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                             onClick={() => setView('customer_menu')}
                             className="bg-primary-600 text-white px-5 py-2.5 rounded-full font-medium hover:bg-primary-700 transition-all transform hover:shadow-lg hover:shadow-primary-200/50 flex items-center gap-2 text-sm"
                         >
-                            Get Started Free <ChevronRight size={16} />
+                            Get Started <ChevronRight size={16} />
                         </button>
                     </div>
 
