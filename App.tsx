@@ -12,6 +12,8 @@ import ContactUsPage from './components/pages/ContactUsPage';
 import FeaturesPage from './components/pages/FeaturesPage';
 import HowItWorksPage from './components/pages/HowItWorksPage';
 import PricingPage from './components/pages/PricingPage';
+import PrivacyPolicyPage from './components/pages/PrivacyPolicyPage';
+import TermsConditionsPage from './components/pages/TermsConditionsPage';
 import { MenuItem, Order, Customer, Notification } from './components/types';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { Login } from './components/Login';
@@ -27,6 +29,11 @@ const AppRoutes: React.FC = () => {
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  // Scroll to top on route change
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   // --- Global State (Firebase Firestore) ---
   const [orders, setOrders] = useState<Order[]>([]);
@@ -309,6 +316,8 @@ const AppRoutes: React.FC = () => {
       <Route path="/about" element={<PublicLayout><AboutPage /></PublicLayout>} />
       <Route path="/blogs" element={<PublicLayout><BlogsPage /></PublicLayout>} />
       <Route path="/contact" element={<PublicLayout><ContactUsPage /></PublicLayout>} />
+      <Route path="/privacy-policy" element={<PublicLayout><PrivacyPolicyPage /></PublicLayout>} />
+      <Route path="/terms-and-conditions" element={<PublicLayout><TermsConditionsPage /></PublicLayout>} />
 
       {/* Auth Routes */}
       <Route path="/login" element={

@@ -151,8 +151,8 @@ export const Footer: React.FC = () => {
                         © 2025 Apna Menu. All rights reserved.
                     </p>
                     <div className="flex gap-6 text-sm text-gray-500">
-                        <Link to="/privacy" className="hover:text-gray-900">Privacy Policy</Link>
-                        <Link to="/terms" className="hover:text-gray-900">Terms of Service</Link>
+                        <Link to="/privacy-policy" className="hover:text-gray-900">Privacy Policy</Link>
+                        <Link to="/terms-and-conditions" className="hover:text-gray-900">Terms of Service</Link>
                     </div>
                 </div>
             </div>
